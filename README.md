@@ -101,3 +101,34 @@ npm run test:server
 # Frontend production build check
 npm run build:client
 ```
+
+---
+
+## Deploying to Render (Backend) & Vercel (Frontend)
+
+### Option A: Backend on Render (`server/`)
+1. Connect your GitHub repository (`darshan5462-maker/InternFlow`) in Render (`New +` → `Blueprint` using [render.yaml](file:///c:/Users/mangd/Desktop/MERN-STACK-REPO/render.yaml), or `New +` → `Web Service`).
+2. Configure the Web Service:
+   - **Root Directory**: `server`
+   - **Build Command**: `npm install`
+   - **Start Command**: `npm start`
+   - **Health Check Path**: `/api/health`
+3. Set Environment Variables on Render:
+   - `NODE_ENV` = `production`
+   - `MONGO_URI` = your MongoDB Atlas connection string
+   - `JWT_SECRET` = strong random secret
+   - `CLIENT_URL` = your deployed Vercel URL (e.g., `https://intern-flow.vercel.app`)
+   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` *(recommended on Render so uploaded resumes/certificates persist across restarts)*
+4. Ensure MongoDB Atlas **Network Access** allows `0.0.0.0/0` (or Render outbound IPs).
+
+### Option B: Frontend on Vercel (`client/`)
+1. Import `darshan5462-maker/InternFlow` in Vercel (`Add New` → `Project`).
+2. Configure Build Settings:
+   - **Framework Preset**: `Vite`
+   - **Root Directory**: `client`
+   - **Build Command**: `npm run build`
+   - **Output Directory**: `dist`
+   - *(SPA routing rewrites are preconfigured in [client/vercel.json](file:///c:/Users/mangd/Desktop/MERN-STACK-REPO/client/vercel.json).)*
+3. Set Environment Variable on Vercel:
+   - `VITE_API_URL` = `https://<your-render-service>.onrender.com/api`
+4. After Vercel deploys, copy your Vercel domain into Render's `CLIENT_URL` environment variable so CORS permits browser requests.

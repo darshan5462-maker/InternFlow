@@ -26,21 +26,20 @@ export const uploadFileAsset = async (file, folder = 'general') => {
   }
 
   const safeName = sanitizeFilename(file.originalname);
-  const uniquePrefix = crypto.randomBytes(8).toString('hex');
+  const uniquePrefix = crypto.randomBytes(16).toString('hex');
   const storedFilename = `${uniquePrefix}-${safeName}`;
 
   if (isCloudinaryConfigured()) {
     configureCloudinary();
     const isPdf = file.mimetype === 'application/pdf';
     const resourceType = isPdf ? 'raw' : 'image';
-    const accessMode = PRIVATE_FOLDERS.has(folder) ? 'authenticated' : 'public';
 
     const result = await new Promise((resolve, reject) => {
       const uploadStream = cloudinary.uploader.upload_stream(
         {
           folder: `internship-manager/${folder}`,
           resource_type: resourceType,
-          type: accessMode === 'authenticated' ? 'authenticated' : 'upload',
+          type: 'upload',
           public_id: `${uniquePrefix}-${path.parse(safeName).name}`
         },
         (err, res) => {
